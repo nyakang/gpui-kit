@@ -1,5 +1,17 @@
 # NyaTerm fork notes
 
+## Shared GPUI activity revision (2026-11-29)
+
+Update all six Zed dependency pins from
+`d5564651cf235261b2e55e82067a7cd6ab6c9c42` to
+`dcb695cf4af8d3947e345a773579337bbaa02994`. NyaTerm #1390 uses the
+new passive input-activity subscription; Kit and its host must use one coherent
+GPUI type graph. No Kit source or component behavior changes.
+
+Validation: Cargo dependency resolution; the GPUI revision passed 528 library
+tests and the Windows GNU cross-check. The consuming NyaTerm build validates
+Kit integration with the same revision.
+
 ## Upstream sync — 2026-11-25
 
 Rebase the concern-separated NyaTerm series onto longbridge/gpui-kit main
