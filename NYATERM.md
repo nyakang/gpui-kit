@@ -1,16 +1,24 @@
 # NyaTerm fork notes
 
-## Align the Metal display-link teardown revision (2026-11-30)
+## Align the corrected Metal callback-lifecycle revision (2026-11-30)
 
 Update all six Zed dependency pins from
-`dcb695cf4af8d3947e345a773579337bbaa02994` to
-`2d9ebf205163102acc75ae8d26e4ae16db285f5f`. The new revision invalidates a
-window's `CAMetalDisplayLink` before destroying its renderer and layer for
+`2d9ebf205163102acc75ae8d26e4ae16db285f5f` to
+`b30ec9c4811cd3c936c3da993624f1c4f9033aab`. The previous teardown-order patch
+did not establish a fix: MetalRenderer::destroy is empty. The corrected patch
+retains retired CAMetalDisplayLinks through native callback dispatch and defers
+synchronous draw/restart work, with permanent closed-window guards, for
 NyaTerm #1252. Kit and its host must use this single revision to avoid duplicate
 GPUI types. No Kit source, component API or persisted format changes.
 
-Validation: Cargo dependency resolution and the consuming NyaTerm application
-check. Native macOS 14 Intel runtime validation remains required.
+The Zed revision passes Apple-target Rust checks including native fixtures for
+Intel and ARM, using genuine generated runtime shader source on Linux. This is
+not native Metal compilation or runtime validation. GitHub rejected native CI
+dispatch with HTTP 422 (Actions disabled). Native macOS 14 Intel validation
+remains required. The previous entry's consuming-app check claim was premature;
+integration checks are recorded by the consuming application's change.
+Cargo metadata resolution and `git diff --check` pass; the resolved Kit graph
+contains exactly one nyakang/zed source at the new revision.
 
 ## Shared GPUI activity revision (2026-11-29)
 
