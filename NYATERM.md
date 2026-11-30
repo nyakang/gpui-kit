@@ -4,7 +4,7 @@
 
 Update all six Zed dependency pins from
 `2d9ebf205163102acc75ae8d26e4ae16db285f5f` to
-`b30ec9c4811cd3c936c3da993624f1c4f9033aab`. The previous teardown-order patch
+`63cd8e5ce1410ffd7bd2a8d86dc7bc20cdb0a8f7`. The previous teardown-order patch
 did not establish a fix: MetalRenderer::destroy is empty. The corrected patch
 retains retired CAMetalDisplayLinks through native callback dispatch and defers
 synchronous draw/restart work, with permanent closed-window guards, for

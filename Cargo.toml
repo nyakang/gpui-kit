@@ -61,12 +61,12 @@ story = { path = "crates/story" }
 
 # NyaTerm consumes one coherent Zed fork revision so its dynamic-texture and
 # hidden-cursor APIs cannot be mixed with a published gpui-pre snapshot.
-gpui = { version = "=0.2.2", git = "https://github.com/nyakang/zed", rev = "b30ec9c4811cd3c936c3da993624f1c4f9033aab" }
-gpui_platform = { git = "https://github.com/nyakang/zed", rev = "b30ec9c4811cd3c936c3da993624f1c4f9033aab", features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
-gpui_web = { git = "https://github.com/nyakang/zed", rev = "b30ec9c4811cd3c936c3da993624f1c4f9033aab" }
-gpui_macros = { version = "0.1.0", git = "https://github.com/nyakang/zed", rev = "b30ec9c4811cd3c936c3da993624f1c4f9033aab" }
-reqwest_client = { git = "https://github.com/nyakang/zed", rev = "b30ec9c4811cd3c936c3da993624f1c4f9033aab" }
-sum-tree = { package = "sum_tree", git = "https://github.com/nyakang/zed", rev = "b30ec9c4811cd3c936c3da993624f1c4f9033aab" }
+gpui = { version = "=0.2.2", git = "https://github.com/nyakang/zed", rev = "63cd8e5ce1410ffd7bd2a8d86dc7bc20cdb0a8f7" }
+gpui_platform = { git = "https://github.com/nyakang/zed", rev = "63cd8e5ce1410ffd7bd2a8d86dc7bc20cdb0a8f7", features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
+gpui_web = { git = "https://github.com/nyakang/zed", rev = "63cd8e5ce1410ffd7bd2a8d86dc7bc20cdb0a8f7" }
+gpui_macros = { version = "0.1.0", git = "https://github.com/nyakang/zed", rev = "63cd8e5ce1410ffd7bd2a8d86dc7bc20cdb0a8f7" }
+reqwest_client = { git = "https://github.com/nyakang/zed", rev = "63cd8e5ce1410ffd7bd2a8d86dc7bc20cdb0a8f7" }
+sum-tree = { package = "sum_tree", git = "https://github.com/nyakang/zed", rev = "63cd8e5ce1410ffd7bd2a8d86dc7bc20cdb0a8f7" }
 gpui-fast = { package = "gpui-fast", version = "0.1.19", features = ["windows-manifest-provided-by-host"] }
 gpui-fast-platform = { package = "gpui-fast-platform", version = "0.1.19", features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
 gpui-fast-web = { package = "gpui-fast-web", version = "0.1.19" }
