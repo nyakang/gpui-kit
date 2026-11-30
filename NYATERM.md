@@ -1,5 +1,16 @@
 # NyaTerm fork notes
 
+## Align parked Metal work scheduling (2026-12-01)
+
+Update all six Zed pins from 63cd8e5ce1410ffd7bd2a8d86dc7bc20cdb0a8f7 to
+09a3ce8a5212100818d5685a7a8cf60c2a3e5643. Early native timers now park their
+work until the outermost Metal update exits, eliminating zero-delay polling
+inside nested event loops while preserving deferred link invalidation (#1252).
+The native fixture adds nested-run-loop and unwind coverage. Intel/ARM Apple
+Rust checks pass; native execution is still pending. Kit component code and
+APIs are unchanged. Cargo metadata validates one coherent Zed revision in the
+dependency graph; the lockfile update is limited to that source revision.
+
 ## Align the corrected Metal callback-lifecycle revision (2026-11-30)
 
 Update all six Zed dependency pins from
