@@ -1,5 +1,17 @@
 # NyaTerm fork notes
 
+## Align the Metal display-link teardown revision (2026-11-30)
+
+Update all six Zed dependency pins from
+`dcb695cf4af8d3947e345a773579337bbaa02994` to
+`2d9ebf205163102acc75ae8d26e4ae16db285f5f`. The new revision invalidates a
+window's `CAMetalDisplayLink` before destroying its renderer and layer for
+NyaTerm #1252. Kit and its host must use this single revision to avoid duplicate
+GPUI types. No Kit source, component API or persisted format changes.
+
+Validation: Cargo dependency resolution and the consuming NyaTerm application
+check. Native macOS 14 Intel runtime validation remains required.
+
 ## Shared GPUI activity revision (2026-11-29)
 
 Update all six Zed dependency pins from
