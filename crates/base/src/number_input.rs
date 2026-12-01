@@ -480,7 +480,6 @@ mod tests {
     use super::*;
 
     use crate::theme::Theme;
-    use gpui::Focusable as _;
     use gpui::{
         AppContext as _, Context, Entity, Modifiers, MouseButton, Render, TestAppContext,
         VisualTestContext, point, px,

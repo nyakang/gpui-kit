@@ -1,5 +1,35 @@
 # NyaTerm fork notes
 
+## Sync upstream 0.12.0 (2026-12-01)
+
+Rebase the patch series from `99e31509feb5a1fb6f888d4726f1daeb7fa81554`
+onto `longbridge/gpui-kit` main
+`10e7ceaf17ae2c9d93ae1e7b4f9ff7b869380c84` (0.12.0). Preserve the original
+series on `backup/nyaterm-20261201`, including the selectable code-block patch
+newer than NyaTerm's previous application pin.
+
+Align all six Zed dependencies with
+`abcd3fef5e5622bdd88e0e9bb7048bfa5da5316b`, based on upstream
+`9a1128236c49bf49e3e866be655f129838ab6e7c`. Historical Metal-specific notes
+below describe the prior baseline: upstream now uses CADisplayLink, with fork
+close guards and visible-window regression fixtures migrated to that mechanism.
+
+Preserve NyaTerm menu appearance/disabled-opacity and opt-in right-click capture
+alongside upstream danger styling, keyboard triggers, accessibility and explicit
+icon sizes. Preserve dialog lifetime handling alongside upstream initial focus,
+and the tab sizing and text selection regressions. Apply test observation after
+the scrollbar so independently enabled Base test support does not require a
+Component-only ScrollableElement implementation. Remove obsolete menu padding
+and redundant clones/imports reported by current compilers.
+
+Application production builds retain Rust 1.99.1. Full fork development checks
+use Rust 1.100.0 because upstream's unconditional optional-backend dev dependency
+on gpui-fast 0.1.20 uses APIs unavailable in 1.99. This does not raise NyaTerm's
+production toolchain requirement. Native platform runtime limitations are
+recorded in the Zed fork's NYATERM.md.
+
+Validation results are recorded in the following sync-validation entry.
+
 ## 2026-12-01 selectable code-block headers and range decorations
 
 Based on fork revision `b831f6f794f6bef91aeec5fef4b3a1f08849e302`.
