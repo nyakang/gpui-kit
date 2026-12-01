@@ -28,7 +28,24 @@ on gpui-fast 0.1.20 uses APIs unavailable in 1.99. This does not raise NyaTerm's
 production toolchain requirement. Native platform runtime limitations are
 recorded in the Zed fork's NYATERM.md.
 
-Validation results are recorded in the following sync-validation entry.
+Validation on Linux:
+
+- Rust 1.100.0 Base library tests with `gpui-base/test-support`: 1,886 passed.
+- Rust 1.100.0 Component library tests with `test-support`: 915 passed.
+  An initial mixed-feature invocation enabled only Base test support and failed
+  the Component accessibility expectation; enabling Component's corresponding
+  feature exercises the matching configuration and passes all tests.
+- Kit's headless profile-save UI fixture passed. Tests used the local Zed clone
+  whose source matches the published pin; final metadata and Clippy use Git.
+- `cargo +1.100.0 clippy -p gpui-base -p gpui-component -p gpui-kit --all-targets --features gpui-kit/test-support --locked` passed, including facade integration targets. Existing upstream manifest warnings remain. The new data-table example explicitly imports the native `gpui` alias to disambiguate Action derivation.
+- Six manifest pins and resolved Cargo metadata agree on the single published
+  Zed revision, without local source overrides in the committed lockfile.
+- Scoped rustfmt over every fork-modified Rust file passes. Whole-workspace
+  `cargo fmt --all -- --check` reports only four unchanged upstream files:
+  `base/src/alert_dialog.rs`, `component/src/message_scroller.rs`,
+  `component/src/sidebar/group.rs`, `component/src/speech/system/winrt.rs`
+  (all under `crates/`). Do not reformat those unrelated upstream sources.
+
 
 ## 2026-12-01 selectable code-block headers and range decorations
 
