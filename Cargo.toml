@@ -61,12 +61,12 @@ story = { path = "crates/story" }
 
 # NyaTerm consumes one coherent Zed fork revision so its dynamic-texture and
 # hidden-cursor APIs cannot be mixed with a published gpui-pre snapshot.
-gpui = { version = "=0.2.2", git = "https://github.com/nyakang/zed", rev = "09a3ce8a5212100818d5685a7a8cf60c2a3e5643" }
-gpui_platform = { git = "https://github.com/nyakang/zed", rev = "09a3ce8a5212100818d5685a7a8cf60c2a3e5643", features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
-gpui_web = { git = "https://github.com/nyakang/zed", rev = "09a3ce8a5212100818d5685a7a8cf60c2a3e5643" }
-gpui_macros = { version = "0.1.0", git = "https://github.com/nyakang/zed", rev = "09a3ce8a5212100818d5685a7a8cf60c2a3e5643" }
-reqwest_client = { git = "https://github.com/nyakang/zed", rev = "09a3ce8a5212100818d5685a7a8cf60c2a3e5643" }
-sum-tree = { package = "sum_tree", git = "https://github.com/nyakang/zed", rev = "09a3ce8a5212100818d5685a7a8cf60c2a3e5643" }
+gpui = { version = "=0.2.2", git = "https://github.com/nyakang/zed", rev = "abcd3fef5e5622bdd88e0e9bb7048bfa5da5316b" }
+gpui_platform = { git = "https://github.com/nyakang/zed", rev = "abcd3fef5e5622bdd88e0e9bb7048bfa5da5316b", features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
+gpui_web = { git = "https://github.com/nyakang/zed", rev = "abcd3fef5e5622bdd88e0e9bb7048bfa5da5316b" }
+gpui_macros = { version = "0.1.0", git = "https://github.com/nyakang/zed", rev = "abcd3fef5e5622bdd88e0e9bb7048bfa5da5316b" }
+reqwest_client = { git = "https://github.com/nyakang/zed", rev = "abcd3fef5e5622bdd88e0e9bb7048bfa5da5316b" }
+sum-tree = { package = "sum_tree", git = "https://github.com/nyakang/zed", rev = "abcd3fef5e5622bdd88e0e9bb7048bfa5da5316b" }
 gpui-fast = { package = "gpui-fast", version = "0.1.20", features = ["windows-manifest-provided-by-host"] }
 gpui-fast-platform = { package = "gpui-fast-platform", version = "0.1.20", default-features = false, features = ["font-kit", "wayland", "runtime_shaders"] }
 gpui-fast-web = { package = "gpui-fast-web", version = "0.1.20", default-features = false }
