@@ -1,5 +1,24 @@
 # NyaTerm fork notes
 
+## 2026-12-01 selectable code-block headers and range decorations
+
+Based on fork revision `b831f6f794f6bef91aeec5fef4b3a1f08849e302`.
+Add opt-in `TextView::code_block_presentation`, `CodeBlockPresentation` and
+`CodeBlockDecoration` for NyaTerm note runbooks. Callers supply an in-flow
+header, gutter width and ordered source ranges with their own controls/styles.
+The existing Inline retains syntax highlights, selection and source mapping;
+decoration geometry comes from its shaped text, including wrapping and Unicode.
+Invalid ranges are ignored. Returning None keeps the previous code renderer.
+No terminal execution or note-specific UI policy lives in Base.
+
+Validation on Windows: `cargo check -p gpui-base --features test-support`;
+`cargo test -p gpui-base --features test-support --lib text:: -- --test-threads=1`
+(476 passed). Consumer runbook tests pass with `RUST_MIN_STACK=16777216`,
+including exact command dispatch, cross-command selection, Tab/Space/Enter,
+complex-script fallback and unavailable targets. Native screenshot inspection
+was unavailable because the local Computer Use helper pipe could not connect.
+
+
 ## Align parked Metal work scheduling (2026-12-01)
 
 Update all six Zed pins from 63cd8e5ce1410ffd7bd2a8d86dc7bc20cdb0a8f7 to
