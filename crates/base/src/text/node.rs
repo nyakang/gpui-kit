@@ -19,8 +19,9 @@ use crate::{
     GlobalState, ScrollableMask, Scrollbar, StyledExt, h_flex,
     scrollable_mask::horizontal_scroll_area,
     text::{
-        CodeBlockActionsFn, CodeBlockHighlighterFn, Link, LinkClickHandlerFn, LinkFn,
-        MarkdownExtensions, MarkdownNode, TableActionsFn, TaskToggleEvent, TaskToggleHandlerFn,
+        CodeBlockActionsFn, CodeBlockHighlighterFn, CodeBlockPresentationFn, Link,
+        LinkClickHandlerFn, LinkFn, MarkdownExtensions, MarkdownNode, TableActionsFn,
+        TaskToggleEvent, TaskToggleHandlerFn,
         document::{NodeRenderOptions, PrevBlock, flow_position},
         inline::{
             Inline, InlineHighlight, InlineState, code_insets, combine_highlights, fade_highlights,
@@ -2729,6 +2730,51 @@ impl CodeBlock {
                     .child(lang)
             });
 
+        let inline = Inline::new(
+            self.state.clone(),
+            vec![],
+            fade_highlights(
+                node_cx
+                    .code_block_highlighter
+                    .as_ref()
+                    .map(|highlighter| self.highlighted_styles(highlighter))
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|(range, style)| (range, InlineHighlight::from(style)))
+                    .collect(),
+                node_cx.stream_fades(leaf_key),
+            ),
+            node_cx.link_click_handler.clone(),
+        )
+        .range_backgrounds(node_cx.range_backgrounds(leaf_key).to_vec())
+        .reveal(node_cx.reveal_at(leaf_key, 0, self.code().len()));
+        if let Some(mut presentation) = node_cx
+            .code_block_presentation
+            .as_ref()
+            .and_then(|render| render(self, window, cx))
+        {
+            let header = presentation.header.take();
+            let body = presentation.body(inline, &self.code());
+            return gapped(
+                div()
+                    .id(block_element_id("codeblock", self.span, options.ix))
+                    .w_full()
+                    .min_w_0()
+                    .bg(style.code_background())
+                    .font_family(cx.theme().tokens.typography.mono)
+                    .text_size(cx.theme().tokens.typography.mono_md.size)
+                    .line_height(relative(1.6))
+                    .refine_style(&style.code_block())
+                    .children(header)
+                    .child(body)
+                    .into_any_element(),
+                if options.is_last {
+                    rems(0.)
+                } else {
+                    style.paragraph_gap()
+                },
+            );
+        }
         let block = div()
             .w_full()
             .min_w_0()
@@ -2747,26 +2793,7 @@ impl CodeBlock {
             .line_height(relative(1.6))
             .relative()
             .refine_style(&style.code_block())
-            .child(
-                Inline::new(
-                    self.state.clone(),
-                    vec![],
-                    fade_highlights(
-                        node_cx
-                            .code_block_highlighter
-                            .as_ref()
-                            .map(|highlighter| self.highlighted_styles(highlighter))
-                            .unwrap_or_default()
-                            .into_iter()
-                            .map(|(range, style)| (range, InlineHighlight::from(style)))
-                            .collect(),
-                        node_cx.stream_fades(leaf_key),
-                    ),
-                    node_cx.link_click_handler.clone(),
-                )
-                .range_backgrounds(node_cx.range_backgrounds(leaf_key).to_vec())
-                .reveal(node_cx.reveal_at(leaf_key, 0, self.code().len())),
-            );
+            .child(inline);
         let actions = node_cx.code_block_actions.clone().map(|actions| {
             div()
                 .id("actions")
@@ -2839,6 +2866,7 @@ pub(crate) struct NodeContext {
     pub(crate) link_refs: HashMap<SharedString, LinkMark>,
     pub(crate) style: Arc<TextViewStyle>,
     pub(crate) code_block_actions: Option<Arc<CodeBlockActionsFn>>,
+    pub(crate) code_block_presentation: Option<Arc<CodeBlockPresentationFn>>,
     pub(crate) code_block_highlighter: Option<Arc<CodeBlockHighlighterFn>>,
     pub(crate) table_actions: Option<Arc<TableActionsFn>>,
     pub(crate) image_source: Option<Arc<super::text_view::ImageSourceFn>>,
