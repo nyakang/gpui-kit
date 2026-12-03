@@ -890,3 +890,18 @@ workspace validation is recorded with the application dependency update.
 使用同一套 GPUI 类型。该版本修复 X11 输入法重连、输入上下文生命周期和候选框定位；
 组件源码和序列化格式不变。依赖已通过 67 项 Linux 平台测试、Clippy，以及
 Xvfb 下 fcitx5 和 IBus Rime 的重连与连续输入验证；应用集成验证随 NyaTerm 更新记录。
+
+## 2026-12-03 preserve explicit editor transactions and observe source viewports
+
+Expose a bounded, atomic source replacement with explicit post-edit selection.
+Undo and redo retain the real selection before and after formatting, without
+merging the operation into adjacent typing. Reject invalid ranges and active IME
+composition before mutation. Expose history availability and opt-in source
+viewport observations/mapping without changing selection or focus. Existing
+editor constructors and replacement APIs remain compatible.
+
+Validation: `cargo check -p gpui-base` and `git diff --check` passed on Linux.
+Focused transaction and viewport tests accompany the patch. Standalone tests
+use installed Rust 1.100.0 because an existing dev macro dependency uses
+`str::trim_prefix`, unavailable on the default 1.99.0 toolchain. Consuming
+workspace validation is recorded with the final pinned revision.
