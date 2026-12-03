@@ -507,6 +507,9 @@ fn collapse_white_space(text: &str) -> String {
 
 fn parse_table_row(source: &str, table: &mut Table, node: &mdast::TableRow, cx: &mut NodeContext) {
     let mut row = TableRow::default();
+    if cx.markdown_extensions.tracks_source() {
+        row.span = new_span(node.position.clone(), cx);
+    }
     node.children.iter().for_each(|c| {
         match c {
             Node::TableCell(cell) => {
@@ -1222,6 +1225,10 @@ fn collect_definitions(node: &Node, definitions: &mut BTreeMap<String, LinkMark>
 }
 
 fn ast_to_document(source: &str, root: mdast::Node, cx: &mut NodeContext) -> ParsedDocument {
+    cx.source_syntax = cx
+        .markdown_extensions
+        .tracks_source()
+        .then(|| crate::text::navigation::MarkdownSourceData::parse(&root, source, cx.offset));
     let mut definitions = BTreeMap::new();
     collect_definitions(&root, &mut definitions);
     for (identifier, definition) in definitions {

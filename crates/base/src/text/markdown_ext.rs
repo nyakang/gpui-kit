@@ -248,6 +248,7 @@ impl PartialEq for MarkdownNode {
 #[derive(Clone, Default)]
 pub struct MarkdownExtensions {
     enable_mdx: bool,
+    source_tracking: bool,
     enable_frontmatter: bool,
     disable_raw_html: bool,
     block_parsers: Vec<Arc<MarkdownBlockParserFn>>,
@@ -260,6 +261,17 @@ pub struct MarkdownExtensions {
 }
 
 impl MarkdownExtensions {
+    /// Retain optional source constructs with the existing Markdown parse.
+    pub fn source_tracking(mut self, enabled: bool) -> Self {
+        self.source_tracking = enabled;
+        self.bump_revision();
+        self
+    }
+
+    pub(crate) fn tracks_source(&self) -> bool {
+        self.source_tracking
+    }
+
     /// Change this revision when parser captures or plugin configuration change.
     /// Reusing it allows equivalent registrations rebuilt during rendering to
     /// retain the parsed document. Renderer-only changes do not need a new value.
@@ -423,7 +435,8 @@ impl MarkdownExtensions {
     /// Their globally unique revisions differ, but the parser shape remains
     /// stable; render handles may be refreshed without reparsing the document.
     pub(crate) fn has_same_parser_configuration(&self, other: &Self) -> bool {
-        self.parser_revision == other.parser_revision
+        self.source_tracking == other.source_tracking
+            && self.parser_revision == other.parser_revision
             && self.enable_mdx == other.enable_mdx
             && self.enable_frontmatter == other.enable_frontmatter
             && self.disable_raw_html == other.disable_raw_html

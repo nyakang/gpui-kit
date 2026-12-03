@@ -13,7 +13,12 @@ mod inline_object;
 #[cfg(test)]
 mod inline_virtual_tests;
 mod markdown_ext;
+mod navigation;
 mod node;
+pub use navigation::{
+    MarkdownConstruct, MarkdownHeading, MarkdownSourceBounds, MarkdownSourceLayout,
+    MarkdownSourceNode, MarkdownSourceSnapshot,
+};
 mod range_highlight;
 pub(crate) mod selection;
 mod selection_adapter;

@@ -429,6 +429,25 @@ impl TextViewState {
         }
     }
 
+    /// Opt in to source metadata without changing the source. Enable before presenting the view.
+    pub fn set_source_tracking(&mut self, enabled: bool, cx: &mut Context<Self>) {
+        if self.markdown_extensions.tracks_source() == enabled {
+            return;
+        }
+        self.set_markdown_extensions(
+            Arc::new((*self.markdown_extensions).clone().source_tracking(enabled)),
+            cx,
+        );
+    }
+
+    /// Metadata from the last committed parse, which may trail requested text.
+    pub fn source_snapshot(&self) -> Option<super::navigation::MarkdownSourceSnapshot> {
+        Some(super::navigation::MarkdownSourceSnapshot::new(
+            self.parsed_content.document.source.clone(),
+            self.parsed_content.source_syntax.clone()?,
+        ))
+    }
+
     /// Return the selected text, in the view's [`SelectionFormat`].
     pub fn selected_text(&self) -> String {
         self.selected_text_in(None)
@@ -554,7 +573,11 @@ impl TextViewState {
             self.selection_adapter.clear_copy_projections(cx);
             self.parsed_content.document.clear_selection();
         }
-        let parse_synchronously = !append && text.len() <= MAX_SYNC_FULL_REPLACE_BYTES;
+        // Tracked source documents also build syntax metadata. Keep that work
+        // on the existing parser worker, including initial configuration changes.
+        let parse_synchronously = !append
+            && text.len() <= MAX_SYNC_FULL_REPLACE_BYTES
+            && !self.markdown_extensions.tracks_source();
         let update_options = UpdateOptions {
             revision: self.revision,
             append,
@@ -1210,6 +1233,7 @@ impl Render for TextViewState {
         let (reveal, reveal_block) = self.reveal_frame(cx.background_executor().now(), window);
         // Built every frame, so everything in it is shared, not copied.
         let node_cx = NodeContext {
+            source_syntax: None,
             offset: self.parsed_content.node_cx.offset,
             link_refs: self.parsed_content.node_cx.link_refs.clone(),
             style: self.text_view_style.clone(),
@@ -1312,6 +1336,7 @@ impl Render for TextViewState {
 pub(crate) struct ParsedContent {
     pub(crate) document: ParsedDocument,
     pub(crate) node_cx: node::NodeContext,
+    pub(crate) source_syntax: Option<Arc<super::navigation::MarkdownSourceData>>,
 }
 
 struct UpdateFuture {
@@ -1467,6 +1492,18 @@ fn parse_content(
         TextViewFormat::Markdown => format::markdown::parse(&source, &mut node_cx),
         TextViewFormat::Html => format::html::parse(&source, &mut node_cx),
     }?;
+
+    content.source_syntax = node_cx.source_syntax.take().map(|next| {
+        Arc::new(if options.append {
+            super::navigation::MarkdownSourceData::append(
+                content.source_syntax.as_deref(),
+                next,
+                node_cx.offset,
+            )
+        } else {
+            next
+        })
+    });
 
     if options.append {
         content.document.source =

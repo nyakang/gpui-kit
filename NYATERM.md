@@ -905,3 +905,19 @@ Focused transaction and viewport tests accompany the patch. Standalone tests
 use installed Rust 1.100.0 because an existing dev macro dependency uses
 `str::trim_prefix`, unavailable on the default 1.99.0 toolchain. Consuming
 workspace validation is recorded with the final pinned revision.
+
+## 2026-12-03 expose opt-in Markdown source navigation
+
+Collect immutable syntax, heading and source metadata from the existing mdast
+parse before rendering flattens inline delimiters. Publish it with the committed
+document, and report actual per-presentation block/row geometry after prepaint.
+Code rows exclude custom action headers and include soft wraps; tables and
+non-text blocks retain source anchors. Collectors are isolated per visible view
+so measurement/selection clones cannot overwrite navigation geometry. Tracking
+is off by default and existing Markdown rendering/selection remains intact.
+
+Validation: `cargo check -p gpui-base` and `git diff --check` passed on Linux.
+Regression tests cover UTF-8/CRLF, Setext/inline constructs, incremental parent
+indices, disabled tracking, wrapped code/table geometry and collector isolation.
+Focused tests run on Rust 1.100.0 for the existing dev-macro requirement noted
+above; application checks exercise the published revision.
