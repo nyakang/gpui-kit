@@ -60,10 +60,10 @@ gpui-webview = { path = "crates/webview", version = "1.0.0", default-features = 
 
 # Pin the official family together so Kit and direct GPUI users share one
 # runtime.
-gpui = { version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "66ec3cd4a19bb510a4d63f457beb36707f60d626" }
-gpui_platform = { package = "gpui_platform", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "66ec3cd4a19bb510a4d63f457beb36707f60d626", default-features = false, features = ["font-kit", "wayland", "runtime_shaders"] }
-gpui_apple = { package = "gpui_platform_apple", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "66ec3cd4a19bb510a4d63f457beb36707f60d626" }
-gpui_web = { package = "gpui_platform_web", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "66ec3cd4a19bb510a4d63f457beb36707f60d626", default-features = false }
+gpui = { version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "e38bebff" }
+gpui_platform = { package = "gpui_platform", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "e38bebff", default-features = false, features = ["font-kit", "wayland", "runtime_shaders"] }
+gpui_apple = { package = "gpui_platform_apple", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "e38bebff" }
+gpui_web = { package = "gpui_platform_web", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "e38bebff", default-features = false }
 # Fast is optional; existing crates select it through their gpui-fast feature.
 # Explicit package fields make Cargo use these dependency keys as Rust crate names;
 # the packages declare the same library names as the pre backend.
@@ -71,8 +71,8 @@ gpui_web = { package = "gpui_platform_web", version = "=0.3.0", git = "https://g
 gpui-fast = { package = "gpui-fast", version = "=0.1.22" }
 gpui-fast-platform = { package = "gpui-fast-platform", version = "=0.1.22", default-features = false, features = ["font-kit", "wayland", "runtime_shaders"] }
 gpui-fast-web = { package = "gpui-fast-web", version = "=0.1.22", default-features = false }
-gpui_macros = { package = "gpui-macros", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "66ec3cd4a19bb510a4d63f457beb36707f60d626" }
-sum-tree = { package = "gpui_sum_tree", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "66ec3cd4a19bb510a4d63f457beb36707f60d626" }
+gpui_macros = { package = "gpui-macros", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "e38bebff" }
+sum-tree = { package = "gpui_sum_tree", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "e38bebff" }
 reqwest = { version = "0.12.15", default-features = false, features = [
     "charset",
     "http2",
