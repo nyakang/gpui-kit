@@ -552,6 +552,10 @@ pub struct InputBaseState<M: InputModeKind> {
     pub(crate) readonly: bool,
     pub(crate) text_align: TextAlign,
     pub(super) masked: bool,
+    /// Sticky marker for secret content: set once masking is applied and kept
+    /// through reveal, so a field whose value stays a secret never re-enters the
+    /// platform IME composition path.
+    pub(super) secret_input: bool,
     pub(super) clean_on_escape: bool,
     pub(super) submit_on_enter: bool,
     /// Overrides for [`Self::text_input_configuration`].
@@ -1125,6 +1129,7 @@ impl<M: InputModeKind> InputBaseState<M> {
             readonly: false,
             text_align: TextAlign::Left,
             masked: false,
+            secret_input: false,
             clean_on_escape: false,
             submit_on_enter: false,
             input_action: None,
@@ -5641,6 +5646,14 @@ impl<M: InputModeKind> EntityInputHandler for InputBaseState<M> {
         self.focus_handle.is_focused(window)
     }
 
+    fn accepts_ime_composition(&self, window: &mut Window, _cx: &mut Context<Self>) -> bool {
+        // A masked field draws only bullets, so anything an IME composes arrives
+        // invisible and unverifiable, and its candidate window would park over the
+        // value. Revealing keeps the field out too: the value is still a secret the
+        // user must not have rewritten by an IME. Plain character input still works.
+        self.focus_handle.is_focused(window) && !self.secret_input
+    }
+
     fn text_for_range(
         &mut self,
         range_utf16: Range<usize>,
@@ -6807,6 +6820,38 @@ mod tests {
             assert_eq!(state.read(cx).text_input_configuration(), hidden);
             state.update(cx, |state, cx| state.toggle_masked(window, cx));
             assert_eq!(state.read(cx).text_input_configuration(), hidden);
+            gpui::EmptyView
+        });
+    }
+
+    #[gpui::test]
+    fn masked_input_keeps_ime_composition_out(cx: &mut TestAppContext) {
+        use crate::input::InputState;
+
+        cx.update(crate::init);
+        cx.open_window(size(px(400.), px(100.)), |window, cx| {
+            let plain = cx.new(|cx| InputState::new(window, cx));
+            let masked = cx.new(|cx| InputState::new(window, cx).masked(true));
+
+            plain.update(cx, |state, cx| {
+                state.focus_handle(cx).focus(window, cx);
+                assert!(state.accepts_ime_composition(window, cx));
+            });
+
+            masked.update(cx, |state, cx| {
+                state.focus_handle(cx).focus(window, cx);
+                assert!(state.accepts_text_input(window, cx));
+                assert!(!state.accepts_ime_composition(window, cx));
+            });
+
+            // Revealing the value does not re-open the composition path: the field
+            // is still a secret the user must not have rewritten by an IME.
+            masked.update(cx, |state, cx| {
+                state.toggle_masked(window, cx);
+                assert!(!state.masked);
+                assert!(!state.accepts_ime_composition(window, cx));
+            });
+
             gpui::EmptyView
         });
     }
@@ -16398,12 +16443,14 @@ impl InputBaseState<crate::input::InputMode> {
     /// Set with password masked state.
     pub fn masked(mut self, masked: bool) -> Self {
         self.masked = masked;
+        self.secret_input |= masked;
         self
     }
 
     /// Set the password masked state of the input field.
     pub fn set_masked(&mut self, masked: bool, _: &mut Window, cx: &mut Context<Self>) {
         self.masked = masked;
+        self.secret_input |= masked;
         cx.notify();
     }
 
