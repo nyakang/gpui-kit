@@ -1,5 +1,13 @@
 # NyaTerm GPUI Kit fork
 
+## macOS modal file panels (NyaTerm #1609)
+
+Pin all six GPUI dependencies to
+`nyakang/gpui@f187847712226148acfad0e88278f9374738d5eb` so Kit and NyaTerm
+use the same implementation of open and save sheets in modal dialogs.
+On Linux x86_64, `cargo check --locked -p gpui-kit` passed with existing
+deprecation warnings. Native panel behavior still needs macOS validation.
+
 ## Linux GPU resume recovery
 
 Pin all six standalone GPUI dependencies to
