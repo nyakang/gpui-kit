@@ -1,5 +1,13 @@
 # NyaTerm GPUI Kit fork
 
+## Linux GPU resume recovery
+
+Pin all six standalone GPUI dependencies to
+`nyakang/gpui@bee55145e350af5c40be8c31529db219a717a09b` so Kit uses the
+surface and device recovery fixes for Linux X11 resume. Linux x86_64
+`cargo check -p gpui-kit` passed with the new revision. Windows and macOS
+runtime validation remain outstanding.
+
 ## Windows modal cursor ownership
 
 Pin all six GPUI dependencies to nyakang/gpui@ab8c47c1b14a9fd56fb1b8add297ac75a43b7276
