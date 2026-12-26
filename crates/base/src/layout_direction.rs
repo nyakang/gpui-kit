@@ -93,8 +93,7 @@ pub(crate) fn init(cx: &mut App) {
         .background_executor()
         .scheduler_executor()
         .scheduler()
-        .is_test()
-        .is_some();
+        .is_test();
     let direction = if is_test {
         LayoutDirection::Ltr
     } else {

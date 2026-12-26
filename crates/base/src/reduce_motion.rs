@@ -134,7 +134,6 @@ fn is_test_scheduler(cx: &App) -> bool {
         .scheduler_executor()
         .scheduler()
         .is_test()
-        .is_some()
 }
 
 /// Writes one reading of the system preference into the flag, unless the
