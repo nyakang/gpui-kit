@@ -148,3 +148,9 @@ manifest and lockfile pins and GPUI Windows GNU all-targets compilation.
 ## Windows dead-key state (2026-12-25)
 
 Pin all six GPUI dependencies to `nyakang/gpui@9b3c361c3c28b6d49021dfdac686fc231db9f374` so the kit shares the Windows dead-key state fix with NyaTerm.
+
+## Secret-field IME composition (#1640, 2026-12-26)
+
+Pin all six standalone GPUI dependencies to `nyakang/gpui@db142d9d72f845113708b309f7f55c72634015df`, which provides `accepts_ime_composition` for masked inputs. This keeps `gpui-base` and the application on one GPUI revision. The previous `9b3c361c` pin cannot compile the new `InputBaseState` implementation because that trait method does not exist there.
+
+Validated on Linux x86_64 with `CARGO_NET_GIT_FETCH_WITH_CLI=true cargo check -p gpui-base --no-default-features --features gpui-pre`. Existing deprecation warnings remain.
