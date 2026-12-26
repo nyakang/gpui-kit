@@ -515,7 +515,7 @@ impl<H: ScrollbarHandle + Clone> Element for ScrollableMask<H> {
                             ScrollDelta::Lines(lines) => (lines, line_height),
                             #[cfg(feature = "gpui-fast")]
                             ScrollDelta::Pages(pages) => (pages, viewport.width),
-                            ScrollDelta::Pixels(_) => return,
+                            ScrollDelta::Pixels(_) | ScrollDelta::Pages(_) => return,
                         };
                         if steps.x != 0. || steps.y == 0. || !steps.y.is_finite() {
                             return;

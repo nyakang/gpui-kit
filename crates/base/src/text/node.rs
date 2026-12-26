@@ -2995,7 +2995,8 @@ impl CodeBlock {
             Vec::new()
         });
         if let Some(mut presentation) = node_cx
-            .render.code_block_presentation
+            .render
+            .code_block_presentation
             .as_ref()
             .and_then(|render| render(self, window, cx))
         {
@@ -3007,7 +3008,7 @@ impl CodeBlock {
                     .w_full()
                     .min_w_0()
                     .bg(style.code_background())
-                    .font_family(cx.theme().tokens.typography.mono)
+                    .font_family(cx.theme().tokens.typography.mono.clone())
                     .text_size(cx.theme().tokens.typography.mono_md.size)
                     .line_height(relative(1.6))
                     .refine_style(&style.code_block())
