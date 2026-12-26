@@ -60,10 +60,10 @@ gpui-webview = { path = "crates/webview", version = "1.0.0", default-features = 
 
 # Pin the official family together so Kit and direct GPUI users share one
 # runtime.
-gpui = { version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "9b3c361c" }
-gpui_platform = { package = "gpui_platform", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "9b3c361c", default-features = false, features = ["font-kit", "wayland", "runtime_shaders"] }
-gpui_apple = { package = "gpui_platform_apple", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "9b3c361c" }
-gpui_web = { package = "gpui_platform_web", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "9b3c361c", default-features = false }
+gpui = { version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "d1f9cf6b" }
+gpui_platform = { package = "gpui_platform", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "d1f9cf6b", default-features = false, features = ["font-kit", "wayland", "runtime_shaders"] }
+gpui_apple = { package = "gpui_platform_apple", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "d1f9cf6b" }
+gpui_web = { package = "gpui_platform_web", version = "=0.3.0", git = "https://github.com/nyakang/gpui", rev = "d1f9cf6b", default-features = false }
 # Fast is optional; existing crates select it through their gpui-fast feature.
 # Explicit package fields make Cargo use these dependency keys as Rust crate names;
 # the packages declare the same library names as the pre backend.
