@@ -15,6 +15,7 @@ mod inline_object;
 #[cfg(test)]
 mod inline_virtual_tests;
 mod markdown_ext;
+mod measurement;
 mod navigation;
 mod node;
 pub use navigation::{

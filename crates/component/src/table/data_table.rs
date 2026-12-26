@@ -1,9 +1,10 @@
 use crate::{
     ActiveTheme, Sizable, Size, ThemeStyled as _,
     actions::{
-        Cancel, ExtendSelectionDown, ExtendSelectionPageDown, ExtendSelectionPageUp,
-        ExtendSelectionToFirst, ExtendSelectionToLast, ExtendSelectionUp, SelectDown, SelectFirst,
-        SelectLast, SelectNextColumn, SelectPageDown, SelectPageUp, SelectPrevColumn, SelectUp,
+        Cancel, ExtendSelectionDown, ExtendSelectionLeft, ExtendSelectionPageDown,
+        ExtendSelectionPageUp, ExtendSelectionRight, ExtendSelectionToFirst, ExtendSelectionToLast,
+        ExtendSelectionUp, SelectDown, SelectFirst, SelectLast, SelectNextColumn, SelectPageDown,
+        SelectPageUp, SelectPrevColumn, SelectUp,
     },
     input::SelectAll,
     scroll::ScrollbarMode,
@@ -30,6 +31,8 @@ pub(super) fn init(cx: &mut App) {
         KeyBinding::new("pagedown", SelectPageDown, Some(CONTEXT)),
         KeyBinding::new("shift-up", ExtendSelectionUp, Some(CONTEXT)),
         KeyBinding::new("shift-down", ExtendSelectionDown, Some(CONTEXT)),
+        KeyBinding::new("shift-left", ExtendSelectionLeft, Some(CONTEXT)),
+        KeyBinding::new("shift-right", ExtendSelectionRight, Some(CONTEXT)),
         KeyBinding::new("shift-home", ExtendSelectionToFirst, Some(CONTEXT)),
         KeyBinding::new("shift-end", ExtendSelectionToLast, Some(CONTEXT)),
         KeyBinding::new("shift-pageup", ExtendSelectionPageUp, Some(CONTEXT)),
@@ -120,6 +123,7 @@ pub struct DataTable<D: TableDelegate> {
     options: TableOptions,
     focus_ring_enabled: bool,
     accessibility_label: Option<SharedString>,
+    accessibility_id: Option<SharedString>,
 }
 
 impl<D> DataTable<D>
@@ -133,12 +137,19 @@ where
             options: TableOptions::default(),
             focus_ring_enabled: true,
             accessibility_label: None,
+            accessibility_id: None,
         }
     }
 
     /// Sets the label exposed to accessibility clients, the table's name.
     pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
         self.accessibility_label = Some(label.into());
+        self
+    }
+
+    /// Sets the author-provided identifier exposed to accessibility clients (AXIdentifier on macOS, AutomationId on Windows, AT-SPI id on Linux).
+    pub fn accessibility_id(mut self, id: impl Into<SharedString>) -> Self {
+        self.accessibility_id = Some(id.into());
         self
     }
 
@@ -264,6 +275,7 @@ where
             .when_some(self.accessibility_label, |this, label| {
                 this.aria_label(label)
             })
+            .when_some(self.accessibility_id, |this, id| this.accessibility_id(id))
             // The counts cover every row, not just the rendered ones, plus
             // the header row.
             .aria_row_count(rows_count + 1)
@@ -279,11 +291,14 @@ where
             .on_action(window.listener_for(&self.state, TableState::action_select_last_column))
             .on_action(window.listener_for(&self.state, TableState::action_select_page_up))
             .on_action(window.listener_for(&self.state, TableState::action_select_page_down))
+            .on_action(window.listener_for(&self.state, TableState::action_show_context_menu))
             // Registered only for a multiple selection, so these keys keep
             // propagating from a single-selection table.
             .when(multiple, |this| {
                 this.on_action(window.listener_for(&self.state, TableState::action_extend_up))
                     .on_action(window.listener_for(&self.state, TableState::action_extend_down))
+                    .on_action(window.listener_for(&self.state, TableState::action_extend_left))
+                    .on_action(window.listener_for(&self.state, TableState::action_extend_right))
                     .on_action(window.listener_for(&self.state, TableState::action_extend_to_first))
                     .on_action(window.listener_for(&self.state, TableState::action_extend_to_last))
                     .on_action(window.listener_for(&self.state, TableState::action_extend_page_up))

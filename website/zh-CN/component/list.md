@@ -200,6 +200,35 @@ let state = cx.new(|cx| ListState::new(delegate, window, cx).searchable(true));
 List::new(&state)
 ```
 
+### 为远程搜索添加防抖
+
+在 `perform_search` 返回的任务开头等待 200 毫秒。查询内容变化时，列表会丢弃上一个任务。如果计时尚未结束，任务就会取消，不会调用你的 `search_catalog` 函数。
+
+```rust
+fn perform_search(
+    &mut self,
+    query: &str,
+    _window: &mut Window,
+    cx: &mut Context<ListState<Self>>,
+) -> Task<()> {
+    let query = query.to_owned();
+    cx.spawn(async move |list, cx| {
+        if !query.is_empty() {
+            cx.background_executor()
+                .timer(std::time::Duration::from_millis(200))
+                .await;
+        }
+        let items = search_catalog(&query).await;
+        _ = list.update(cx, |list, cx| {
+            list.delegate_mut().items = items;
+            cx.notify();
+        });
+    })
+}
+```
+
+清空搜索框时会跳过等待。`set_query` 也会调用 `perform_search`，所以通过代码设置非空查询时同样会等待 200 毫秒。
+
 ### 加载状态
 
 ```rust
@@ -291,9 +320,10 @@ let state = cx.new(|cx| ListState::new(delegate, window, cx).multiple(true));
 | Shift 点击，`Shift` + `↑/↓` | 选中从锚点到当前项的范围，可以跨分组 |
 | ⌘ Shift 点击 | 把这个范围加入已有选择 |
 | ⌘A / Ctrl+A | 全选，之后新增的项也算选中 |
+| `Home` / `End` | 只选中第一项或最后一项，可以跨分组 |
 | `Escape` | 清除选择 |
 
-禁用的项永远不会被选中：点击它没有反应，方向键会跳过它，全选或 Shift 范围经过它时也不包含它，与 macOS 表格视图一致。用 `ListDelegate::is_item_disabled` 告诉列表哪些项被禁用，返回值与传给 `ListItem::disabled` 的值保持一致。绘制时每个可见项都会调用一次，所以它必须是 O(1)：
+禁用的项永远不会被选中：点击它没有反应，方向键、`Home` 和 `End` 会跳过它，全选或 Shift 范围经过它时也不包含它，与 macOS 表格视图一致。用 `ListDelegate::is_item_disabled` 告诉列表哪些项被禁用，返回值与传给 `ListItem::disabled` 的值保持一致。绘制时每个可见项都会调用一次，所以它必须是 O(1)：
 
 ```rust
 impl ListDelegate for ContactsDelegate {

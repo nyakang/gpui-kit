@@ -340,8 +340,8 @@ fn inline_html_mark(name: &str, attrs: &str) -> Option<TextMark> {
         "a" => {
             let href = inline_html_attr(attrs, "href").filter(|href| !href.is_empty())?;
             TextMark::default().link(LinkMark {
-                url: href.to_string().into(),
-                title: inline_html_attr(attrs, "title").map(|t| t.to_string().into()),
+                url: decode_entities(href).into(),
+                title: inline_html_attr(attrs, "title").map(|title| decode_entities(title).into()),
                 ..Default::default()
             })
         }
@@ -980,6 +980,21 @@ fn push_source_segment(segments: &mut Vec<SourceSegment>, segment: SourceSegment
     }
 }
 
+/// `source` with the character references in it decoded.
+fn decode_entities(source: &str) -> String {
+    let mut decoded = String::with_capacity(source.len());
+    let mut rest = source;
+    while let Some(start) = rest.find('&') {
+        decoded.push_str(&rest[..start]);
+        rest = &rest[start..];
+        let (text, len) = decoded_entity(rest).unwrap_or_else(|| ("&".into(), 1));
+        decoded.push_str(&text);
+        rest = &rest[len..];
+    }
+    decoded.push_str(rest);
+    decoded
+}
+
 fn decoded_entity(source: &str) -> Option<(String, usize)> {
     let candidate = source.strip_prefix('&')?;
     let candidate_end = candidate
@@ -1240,7 +1255,11 @@ fn parse_paragraph(
             });
         }
         Node::ImageReference(raw) => {
-            if let Some(definition) = cx.link_refs.get(raw.identifier.as_str()) {
+            if let Some(definition) = cx
+                .link_refs
+                .as_ref()
+                .and_then(|refs| refs.get(raw.identifier.as_str()))
+            {
                 paragraph.push_image(ImageNode {
                     url: definition.url.clone().into(),
                     title: definition.title.clone(),
@@ -3844,6 +3863,36 @@ mod tests {
         };
         assert!(bold_at("x") && bold_at("2"), "superscript digit stays bold");
         assert_eq!(script_runs(paragraph, TextScript::Super), ["2"]);
+    }
+
+    /// The attributes of an inline `<a>` hold character references, as the ones
+    /// of block HTML do; one without its semicolon is part of the URL.
+    #[test]
+    fn inline_html_link_attributes_are_decoded() {
+        let source = concat!(
+            r#"<a href="https://example.com/?a=1&amp;b=2&copy=3" title="Q&#38;A">L</a> "#,
+            "[M](https://example.com/?a=1&amp;b=2)"
+        );
+        let mut cx = NodeContext::default();
+        let document = parse(source, &mut cx).unwrap();
+        let BlockNode::Paragraph(paragraph) = &document.blocks[0] else {
+            panic!()
+        };
+        assert_eq!(
+            links(paragraph),
+            [
+                ("L", "https://example.com/?a=1&b=2&copy=3"),
+                ("M", "https://example.com/?a=1&b=2"),
+            ]
+            .map(|(text, url)| (text.to_string(), url.to_string()))
+        );
+        let titles: Vec<_> = paragraph
+            .children
+            .iter()
+            .flat_map(|node| node.marks.iter())
+            .filter_map(|(_, mark)| mark.link.as_ref()?.title.clone())
+            .collect();
+        assert_eq!(titles, ["Q&A"]);
     }
 
     /// Each linked run of `paragraph` and the URL it links to.

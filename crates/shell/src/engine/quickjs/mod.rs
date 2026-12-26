@@ -5638,7 +5638,12 @@ impl AppModules {
             (application.root.join(name), application.root.clone())
         };
 
-        for candidate in [joined.clone(), joined.with_extension("js")] {
+        // `./chart.config` is `chart.config.js`. Replacing the extension comes
+        // last: it makes `./view.ts` find `view.js`, but would take the
+        // `.config` for one too.
+        let mut with_js = joined.clone().into_os_string();
+        with_js.push(".js");
+        for candidate in [joined.clone(), with_js.into(), joined.with_extension("js")] {
             if candidate.is_file() {
                 return candidate.canonicalize().ok().map(|path| (path, boundary));
             }
@@ -6337,8 +6342,11 @@ globalThis.__gpui = (() => {
     values: Object.freeze(values),
     opacityFactor,
     colorSpace,
+    // As GPUI's `Background::opacity`: each call scales the alpha by its factor,
+    // clamped to 0..1, so a second call fades further instead of replacing the first.
     opacity(factor) {
-      return background(kind, values, finiteNonNegative(factor, "background opacity"), colorSpace);
+      const scale = Math.min(finiteNonNegative(factor, "background opacity"), 1);
+      return background(kind, values, opacityFactor * scale, colorSpace);
     },
     color_space(space) {
       space = String(space).toLowerCase();

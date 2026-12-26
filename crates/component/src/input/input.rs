@@ -10,10 +10,11 @@ use gpui::{
 use crate::button::{Button, ButtonRounded, ButtonVariants as _};
 use crate::input::clear_button;
 use crate::list::{ListDelegate, ListState};
+use crate::menu::ShowContextMenu;
 use crate::native_menu::NativeMenu;
 use crate::spinner::Spinner;
 use crate::touch_selection::{EditMenuItem, TouchSelectionOverlay};
-use crate::{ActiveTheme, Colorize, v_flex};
+use crate::{ActiveTheme, v_flex};
 use crate::{IconName, Size};
 use crate::{RoleOverride, Selectable, StyledExt, h_flex};
 use crate::{Sizable, StyleSized};
@@ -26,6 +27,7 @@ use rust_i18n::t;
 use super::state::{TextInputState, sync_focused_input_registry};
 use super::{GutterStyle, InputContentType, InputState, sync_native_content_type};
 use crate::ThemeStyled as _;
+use crate::styled::DISABLED_OPACITY;
 
 /// Set when the platform draws the touch selection UI of a focused input.
 #[derive(Default)]
@@ -208,15 +210,8 @@ pub fn spelling_context_menu(
 }
 
 /// Returns `(background, foreground)` colors for input-like components.
-pub(crate) fn input_style(disabled: bool, cx: &App) -> (Hsla, Hsla) {
-    if disabled {
-        (
-            cx.theme().input.mix_oklab(cx.theme().transparent, 0.8),
-            cx.theme().muted_foreground,
-        )
-    } else {
-        (cx.theme().input_background(), cx.theme().foreground)
-    }
+pub(crate) fn input_style(cx: &App) -> (Hsla, Hsla) {
+    (cx.theme().input_background(), cx.theme().foreground)
 }
 
 /// A text input element bind to an [`InputState`].
@@ -650,14 +645,24 @@ impl Input {
         search_panel: Option<AnyElement>,
         _: &Window,
     ) -> impl IntoElement {
-        v_flex().size_full().children(search_panel).child(
-            div().relative().flex_1().child(match input_state {
-                TextInputState::Editor { state, .. } => BaseEditor::new(&state)
-                    .with_line_number_renderer(gutter_style)
-                    .into_any_element(),
-                state => state.into_any_element(),
-            }),
-        )
+        // Stretched, not `h_full`: a field limited by `max_h` has no definite
+        // height, and the text would keep its full height and be cut.
+        v_flex()
+            .w_full()
+            .self_stretch()
+            .children(search_panel)
+            .child(
+                div()
+                    .relative()
+                    .flex_1()
+                    .min_h_0()
+                    .child(match input_state {
+                        TextInputState::Editor { state, .. } => BaseEditor::new(&state)
+                            .with_line_number_renderer(gutter_style)
+                            .into_any_element(),
+                        state => state.into_any_element(),
+                    }),
+            )
     }
 }
 
@@ -856,16 +861,19 @@ impl RenderOnce for Input {
             _ => px(6.),
         };
 
-        let (bg, _) = input_style(presentation.is_disabled(), cx);
         let bg = if presentation.is_code_editor() {
             cx.theme().editor_background()
         } else {
-            bg
+            cx.theme().input_background()
         };
-        let bg = if presentation.is_disabled() {
-            bg.opacity(0.5)
+        // The base fades its own text, so the frame fades part by part.
+        let (bg, border_color) = if presentation.is_disabled() {
+            (
+                bg.opacity(DISABLED_OPACITY),
+                cx.theme().input.opacity(DISABLED_OPACITY),
+            )
         } else {
-            bg
+            (bg, cx.theme().input)
         };
         let prefix = self.prefix;
         let suffix = self.suffix;
@@ -931,6 +939,17 @@ impl RenderOnce for Input {
                     sync_focused_input_registry(&state, window, cx);
                 }
             })
+            // Shift+F10 opens the same menu as a right click, at the caret.
+            // A focused prefix or suffix control leaves the key to its own.
+            .on_action({
+                let state = state.clone();
+                move |_: &ShowContextMenu, window, cx| {
+                    let focused = state.presentation(cx).focus_handle().is_focused(window);
+                    if !focused || !state.show_context_menu(window, cx) {
+                        cx.propagate();
+                    }
+                }
+            })
             .when(disabled, |this| {
                 this.capture_any_mouse_down(|_, _, cx| cx.stop_propagation())
             })
@@ -959,7 +978,7 @@ impl RenderOnce for Input {
                 this.bg(bg)
                     .rounded(cx.theme().radius)
                     .when(self.bordered, |this| {
-                        this.border_1().border_color(cx.theme().input)
+                        this.border_1().border_color(border_color)
                     })
             })
             .items_center()
@@ -974,7 +993,9 @@ impl RenderOnce for Input {
             )
             .children(prefix.map(|p| {
                 div()
-                    .when(presentation.is_disabled(), |this| this.opacity(0.5))
+                    .when(presentation.is_disabled(), |this| {
+                        this.opacity(DISABLED_OPACITY)
+                    })
                     .child(p)
             }))
             .when(presentation.is_multi_line(), |this| {
@@ -996,7 +1017,9 @@ impl RenderOnce for Input {
                         .gap(gap_x)
                         .items_center()
                         .cursor_default()
-                        .when(presentation.is_disabled(), |this| this.opacity(0.5))
+                        .when(presentation.is_disabled(), |this| {
+                            this.opacity(DISABLED_OPACITY)
+                        })
                         .when(presentation.is_loading(), |this| {
                             this.child(Spinner::new().color(cx.theme().muted_foreground))
                         })
@@ -1031,11 +1054,14 @@ impl RenderOnce for Input {
             })
             .when_some(list_popup, |this, popup| popup.attach(this, cx))
             .when_some(paste_handler, |this, handler| {
+                let state = state.clone();
                 this.capture_action(move |_: &gpui_base::input::Paste, window, cx| {
-                    if let Some(clipboard) = cx.read_from_clipboard() {
-                        if handler(&clipboard, window, cx) {
-                            cx.stop_propagation();
-                        }
+                    // The fields in its popovers and search panel paste for themselves.
+                    if state.presentation(cx).focus_handle().is_focused(window)
+                        && let Some(clipboard) = cx.read_from_clipboard()
+                        && handler(&clipboard, window, cx)
+                    {
+                        cx.stop_propagation();
                     }
                 })
             })

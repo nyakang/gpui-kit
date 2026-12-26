@@ -154,3 +154,9 @@ Pin all six GPUI dependencies to `nyakang/gpui@9b3c361c3c28b6d49021dfdac686fc231
 Pin all six standalone GPUI dependencies to `nyakang/gpui@fcdc0b51f58fcc5cb3c5d0d04532291314ae723a`, which provides `accepts_ime_composition` for masked inputs. This keeps `gpui-base` and the application on one GPUI revision. The previous `03674dc2` pin cannot compile the new `InputBaseState` implementation because that trait method does not exist there.
 
 Validated on Linux x86_64 with `CARGO_NET_GIT_FETCH_WITH_CLI=true cargo check -p gpui-base --no-default-features --features gpui-pre`. Existing deprecation warnings remain.
+
+## Upstream synchronization (2026-12-26)
+
+Merged `longbridge/gpui-kit@8f42b98e` into the `nyaterm` series. Retained NyaTerm's appearance, input-history, scrollbar, Markdown source-tracking, dialog and tab-bar behavior while incorporating the upstream test-context and rendering changes. The original tip is retained at `backup/nyaterm-sync-20261226-34bf6fb6913b`.
+
+Linux x86_64, Rust stable: `cargo test -p gpui-base -p gpui-component -p gpui-kit --lib --no-fail-fast` passed. The standalone GPUI pair remains pinned to `nyakang/gpui@61e7a860` for this synchronization.
