@@ -1,5 +1,12 @@
 # NyaTerm GPUI Kit fork
 
+## Test window pointer lock
+
+Pin all six GPUI dependencies to
+`nyakang/gpui@b8b2fd24e92c18b5cb552444a21e4c3d3b91ee2d` so Kit and
+NyaTerm share the restored pointer lock behavior in GPUI test windows.
+Verified on Linux x86_64 with `cargo tree --locked -p gpui-kit --depth 1`.
+
 ## macOS modal file panels (NyaTerm #1609)
 
 Pin all six GPUI dependencies to
