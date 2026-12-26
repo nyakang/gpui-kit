@@ -183,3 +183,12 @@ Validated on Linux x86_64 with `CARGO_NET_GIT_FETCH_WITH_CLI=true cargo check -p
 Merged `longbridge/gpui-kit@8f42b98e` into the `nyaterm` series. Retained NyaTerm's appearance, input-history, scrollbar, Markdown source-tracking, dialog and tab-bar behavior while incorporating the upstream test-context and rendering changes. The original tip is retained at `backup/nyaterm-sync-20261226-34bf6fb6913b`.
 
 Linux x86_64, Rust stable: `cargo test -p gpui-base -p gpui-component -p gpui-kit --lib --no-fail-fast` passed. The standalone GPUI pair remains pinned to `nyakang/gpui@61e7a860` for this synchronization.
+
+## X11 keyboard recovery dependency pin (#1644, 2026-12-26)
+
+Pin the standalone GPUI family to the revision containing X11 keyboard
+recovery after input-device re-enumeration. The kit must share the exact GPUI
+revision with NyaTerm to avoid duplicate `links = "gpui"` packages.
+
+Validated with the NyaTerm GPUI platform tests and application `cargo check`
+after updating the lockfile.
