@@ -133,7 +133,7 @@ fn is_test_scheduler(cx: &App) -> bool {
     cx.background_executor()
         .scheduler_executor()
         .scheduler()
-        .as_test()
+        .is_test()
         .is_some()
 }
 

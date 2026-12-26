@@ -483,6 +483,7 @@ impl TextView {
                     .code_block_actions
                     .clone()
                     .map(|_| reserved_code_block_actions()),
+                code_block_presentation: None,
                 code_block_highlighter,
                 // Table actions determine row height, so measure them too.
                 table_actions: self.table_actions.clone(),
